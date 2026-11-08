@@ -3,23 +3,23 @@
   "calibration_samples": 40,
   "calibration": {
     "screw": {
-      "mu": 28.085978078842164,
-      "sigma": 0.32359997827589654
+      "mu": 26.018135833740235,
+      "sigma": 0.3411042925072269
     },
     "metal_nut": {
-      "mu": 32.41564769744873,
-      "sigma": 0.4366535448032997
+      "mu": 30.344194078445433,
+      "sigma": 0.5948913365294409
     },
     "cable": {
-      "mu": 35.17564105987549,
-      "sigma": 0.30284977048541356
+      "mu": 33.9495361328125,
+      "sigma": 0.39380758069747684
     }
   },
   "strategies": {
     "A normalised pred_score": {
-      "accuracy": 0.8329,
-      "errors": 71,
-      "ties": 104
+      "accuracy": 0.8541,
+      "errors": 62,
+      "ties": 77
     },
     "B raw pred_score": {
       "accuracy": 0.9976,
@@ -39,5 +39,5 @@
   },
   "linear_probe_accuracy": 1.0,
   "saturated_at_one": 425,
-  "seconds": 119.5
+  "seconds": 116.4
 }
