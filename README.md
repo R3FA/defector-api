@@ -179,9 +179,16 @@ figures anomalib publishes for the same backbone:
 so the backbone comparison is reproducible without retraining.
 
 A separability metric is not an operating point. At the threshold anomalib
-calibrates, screw reaches recall 1.0000 while rejecting 37 of 41 good screws,
-and improving the backbone did not change that count. See
-`artifacts/evaluation.json` and the reasoning in `scripts/04_evaluate.py`.
+calibrates, on the test set it was also calibrated on, screw rejects 7 of 41
+good screws and misses 5 of 119 defects; catching all of them takes a
+threshold of 0.45 and 18 false alarms. See `artifacts/evaluation.json` and the
+reasoning in `scripts/04_evaluate.py`.
+
+Inference must use the same pre-processing as fitting. Calling the model
+directly applies anomalib's exportable transform, which turns antialiasing
+off; with it the app scored screw at AUROC 0.9621 and rejected 37 of 41 good
+screws. `Detector.load` now restores the training transform
+(`use_training_transform` in `ml/detector.py`), and a test guards it.
 
 ## Project structure
 

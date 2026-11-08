@@ -25,6 +25,17 @@ from defector.ml.preprocess import analysed_box
 from defector.settings import settings
 
 
+def use_training_transform(model: Patchcore) -> None:
+    """Pre-process at inference exactly as during fitting and calibration.
+
+    forward() applies the pre-processor's exportable transform, which anomalib
+    builds for ONNX export with antialiasing turned off. The memory bank and the
+    threshold were made from antialiased images, so the aliased ones scored
+    higher: 37 of 41 good screws rejected at the threshold instead of 7.
+    """
+    model.pre_processor.export_transform = model.pre_processor.transform
+
+
 def photo_area(pred_mask: torch.Tensor | None, image_tensor: torch.Tensor) -> int:
     """Flagged pixels counted in photo pixels, not in pixels of the 224x224 map."""
     if pred_mask is None:
@@ -65,6 +76,7 @@ class Detector:
         # pre-processor, post-processor and evaluator objects, and torch>=2.6
         # defaults to weights_only=True, which refuses them.
         model = Patchcore.load_from_checkpoint(checkpoint, map_location="cpu", weights_only=False)
+        use_training_transform(model)
         return cls(category, model.eval())
 
     @property

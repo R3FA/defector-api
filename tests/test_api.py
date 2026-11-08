@@ -146,6 +146,16 @@ def test_stored_images_are_served_for_a_recorded_analysis(client: TestClient) ->
         assert response.headers.get("etag")
 
 
+def test_inference_uses_the_training_transform(client: TestClient) -> None:
+    """Regression: forward() pre-processed with anomalib's exportable transform,
+    which disables antialiasing, so 37 of 41 good screws were rejected instead of 7."""
+    from defector.ml.registry import registry
+
+    for category in settings.categories:
+        pre_processor = registry.detector(category)._model.pre_processor
+        assert pre_processor.export_transform is pre_processor.transform
+
+
 def test_categories_expose_the_decision_thresholds(client: TestClient) -> None:
     body = client.get("/api/categories").json()
     assert {entry["name"] for entry in body["categories"]} == set(settings.categories)
