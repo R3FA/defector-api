@@ -2,8 +2,8 @@
 
 Models are loaded once in the lifespan handler, not per request: three PatchCore
 checkpoints, each with its own copy of the backbone, take about four seconds to
-load (3.77 s measured) and are then resident. on_event is deprecated in FastAPI and is not used, even though the
-SQLModel documentation still shows it.
+load (3.70 s measured) and are then resident. on_event is deprecated in FastAPI
+and is not used, even though the SQLModel documentation still shows it.
 
 Run with a single worker. Each additional worker process would execute this
 lifespan again and hold its own copy of all three memory banks, for no gain,

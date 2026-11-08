@@ -48,7 +48,7 @@ Three part categories from MVTec AD are supported, each with its own model:
 | Disk | ~7.2 GiB: dataset 4.9, virtual environment 1.8, trained models 0.5 |
 
 Note on Python versions: `anomalib` 2.7.0 declares support for 3.10 to 3.12.
-This project runs on the system **3.14** (3.14.8 at the time of writing),
+This project runs on the system **3.14** (3.14.10 at the time of writing),
 outside that range. Every dependency installs from a prebuilt wheel (`cp314` or
 pure Python) except `FrEIA`, which is published only as a source distribution
 and builds cleanly. The test suite and a full re-evaluation of the committed
