@@ -41,7 +41,7 @@ from rich.console import Console
 from rich.table import Table
 
 from defector import threads
-from defector.ml.detector import use_training_transform
+from defector.ml.detector import load_patchcore, use_training_transform
 from defector.settings import settings
 
 console = Console(width=100)
@@ -56,7 +56,7 @@ def load_models() -> dict[str, Patchcore]:
             console.print(f"[red]Missing checkpoint for {category}: {checkpoint}[/red]")
             console.print("Run scripts/02_train_detectors.py first.")
             raise SystemExit(1)
-        model = Patchcore.load_from_checkpoint(checkpoint, map_location="cpu", weights_only=False)
+        model = load_patchcore(checkpoint)
         use_training_transform(model)
         models[category] = model.eval()
     return models

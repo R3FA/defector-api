@@ -16,13 +16,42 @@ default sensitivity of 0.5 and exposes no control for it.
 """
 
 import time
+import warnings
 from dataclasses import dataclass
+from pathlib import Path
 
 import torch
 from anomalib.models import Patchcore
 
 from defector.ml.preprocess import analysed_box
 from defector.settings import settings
+
+
+def load_patchcore(checkpoint: Path) -> Patchcore:
+    """Load a trained PatchCore checkpoint for inference, without its evaluator.
+
+    02_train_detectors.py trains with a custom evaluator (AUPRO, F1Max), whose
+    metric buffers end up in the state dict. anomalib 2.7 rebuilds the evaluator
+    from constructor defaults on load, so a strict load fails on
+    ``evaluator.test_metrics.5.fpr_limit``. Inference never computes metrics, so
+    the evaluator is dropped and loading is non-strict, but only for extra keys:
+    a key the model needs and the checkpoint lacks (the memory bank, the
+    normalisation statistics) is still an error.
+
+    weights_only=False is required: the checkpoint carries pickled pre- and
+    post-processor configuration, and torch>=2.6 defaults to weights_only=True.
+    """
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "error", message="Found keys that are in the model state dict but not in the checkpoint"
+        )
+        warnings.filterwarnings(
+            "ignore",
+            message="Found keys that are not in the model state dict but in the checkpoint",
+        )
+        return Patchcore.load_from_checkpoint(
+            checkpoint, map_location="cpu", weights_only=False, evaluator=False, strict=False
+        )
 
 
 def use_training_transform(model: Patchcore) -> None:
@@ -72,10 +101,7 @@ class Detector:
         if not checkpoint.is_file():
             msg = f"no checkpoint for {category} at {checkpoint}; run scripts/02_train_detectors.py"
             raise FileNotFoundError(msg)
-        # weights_only=False is required: the checkpoint carries pickled
-        # pre-processor, post-processor and evaluator objects, and torch>=2.6
-        # defaults to weights_only=True, which refuses them.
-        model = Patchcore.load_from_checkpoint(checkpoint, map_location="cpu", weights_only=False)
+        model = load_patchcore(checkpoint)
         use_training_transform(model)
         return cls(category, model.eval())
 
