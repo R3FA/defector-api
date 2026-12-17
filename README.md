@@ -92,13 +92,36 @@ python -c "import anomalib, torch; print(anomalib.__version__, torch.__version__
 MVTec AD is **not** included in this repository and is not redistributable here.
 Download it yourself from
 [mvtec.com](https://www.mvtec.com/research-teaching/datasets/mvtec-ad)
-(a short form is required) and extract it so that the layout is:
+(a short form is required). The download is a single archive,
+`mvtec_anomaly_detection.tar.xz`, of about 4.9 GiB.
+
+The archive has no top-level folder: its root holds `readme.txt`, `license.txt`
+and one folder per category. Create `datasets/MVTecAD` first and extract into
+it, from the project root:
+
+```bash
+mkdir -p datasets/MVTecAD
+tar -xf /path/to/mvtec_anomaly_detection.tar.xz -C datasets/MVTecAD
+```
+
+Decompressing takes a few minutes. All 15 categories are unpacked, of which
+only `screw`, `metal_nut` and `cable` are used. `datasets/` is git-ignored, so
+neither the archive nor the images are committed, and the archive can be
+deleted once the check below passes. The resulting layout is:
 
 ```
 datasets/MVTecAD/<category>/train/good/*.png
 datasets/MVTecAD/<category>/test/good/*.png
 datasets/MVTecAD/<category>/test/<defect>/*.png
 datasets/MVTecAD/<category>/ground_truth/<defect>/*_mask.png
+```
+
+The folder must be named exactly `MVTecAD`; that is the path the scripts and
+the API read (`mvtec_dir` in `src/defector/settings.py`). If you extracted it
+under another name, rename it:
+
+```bash
+mv datasets/mvtec_anomaly_detection datasets/MVTecAD
 ```
 
 Then confirm it is intact:
