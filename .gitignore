@@ -221,6 +221,8 @@ __marimo__/
 
 # MVTec AD dataset (~4.9 GiB), downloaded locally, never committed
 datasets/
+# The downloaded archive, wherever it is kept in the project
+mvtec_anomaly_detection.tar.xz
 
 # Lightning checkpoints and training output
 results/
